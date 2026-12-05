@@ -1,48 +1,44 @@
-# Phase 2: Core Spatial and Histogram Functions
+# Phase 2: Core spatial and histogram functions
 
-**Status:** Complete
+**Status:** Complete.
 
 ## What was implemented
 
-- Added `src/histogram.py` with histogram, normalized histogram, histogram
-  equalization, and from-scratch Otsu thresholding.
-- Added `src/point_ops.py` with uint8 normalization, negative, logarithmic,
-  gamma, and contrast-stretch transforms.
-- Added `src/spatial.py` with reflection padding, 2-D convolution, Gaussian
-  and mean kernels, median filtering, Sobel, Laplacian, and LoG kernels.
-- Convolution flips the supplied kernel, while symmetric project kernels give
-  correlation-identical results.
-- Median filtering uses NumPy sliding windows and row chunks for large kernels.
+- Added `src/histogram.py` with uint8 histogram counts, normalized
+  probabilities, histogram equalization, and from-scratch Otsu thresholding.
+  `histogram_equalization` remains as an alias for the original master API.
+- Added `src/point_ops.py` with negative, logarithmic, gamma, contrast-stretch,
+  and uint8 normalization operations. The existing `image_negative` name and
+  optional `c` scale parameters for logarithmic/gamma transforms are retained.
+- Added `src/spatial.py` with reflection padding, correlation and convolution,
+  Gaussian and mean filters, chunked median filtering, Sobel derivatives and
+  magnitude, the four-neighbor Laplacian, and Laplacian-of-Gaussian.
+- Added focused tests for each module while retaining the original
+  `tests/test_phase2.py` compatibility tests.
 
 ## Design decisions
 
-- Internal grayscale and response arrays remain floating point for computation.
-  Histogram and Otsu operations convert only when a uint8 bin is required.
-- The LoG kernel is discrete, normalized to zero sum, and is documented in
-  `log_kernel()` for later sign selection in crack enhancement.
-- Existing project configuration remains the source of kernels and thresholds;
-  no hidden global parameters are used.
+- Histogram/Otsu functions accept non-empty, two-dimensional `uint8` input.
+  Equalization follows the guide's mapping `floor(255 * cumulative_probability)`
+  without subtracting the first nonzero CDF value; cumulative mass at the
+  highest occupied bin is set to exactly one to avoid floating-point endpoint
+  truncation.
+- Spatial filters return `float64`, preserve input shape, and default to NumPy
+  reflect padding. Correlation does not flip the kernel; convolution does.
+  `sobel()` returns `(gx, gy, magnitude)` for compatibility with the earlier
+  Phase 2 interface.
+- Median filtering processes output rows in chunks. The sampled LoG kernel has
+  its mean subtracted so its sum is approximately zero.
+- Phase 3 modules and documentation from the concurrent master update were
+  preserved during integration; no dataset evaluation or experiment figures
+  were generated in these algorithm phases.
 
-## Test and comparison evidence
+## Commands and results
 
-Command:
-
-```bash
-python -m pytest -q
-```
-
-Result:
-
-```text
-23 passed in 0.94s
-```
-
-The tests include NumPy/OpenCV comparisons for histogram equalization,
-Otsu thresholding, median filtering, and Sobel magnitude, plus hand checks for
-normalized histograms, Gaussian kernels, LoG zero sum, and gamma behavior.
-
-## Phase exit criteria
-
-- Histogram, threshold, point, and spatial operations are implemented.
-- The test suite passes.
-- No deep-learning or scikit-image functionality was introduced.
+- `python -m pytest -q tests/test_histogram.py tests/test_point_ops.py tests/test_spatial.py tests/test_phase2.py`
+  — **35 passed**.
+- `python -m pytest -q` — **49 passed**.
+- `python -m compileall -q src tests` and `git diff --cached --check` — passed
+  on the reconciled merge.
+- A synthetic timing probe of `median_filter` with a 31-by-31 kernel on a
+  320-by-480 uint8 image (seed 42) took **1.742 s** in one run.
