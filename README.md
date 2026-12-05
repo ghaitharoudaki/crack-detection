@@ -20,6 +20,7 @@ On Windows, activate the environment with:
 ## Planned commands
 
 ```bash
+python scripts/dataset_stats.py
 python scripts/run_single.py --image data/own/wall1.jpg --method m3
 python scripts/evaluate.py --method all
 python scripts/run_experiments.py

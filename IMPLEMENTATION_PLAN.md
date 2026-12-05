@@ -4,6 +4,8 @@ This project uses classical image processing implemented from NumPy, with no dee
 
 ## Phase 1: Repository and dataset foundations
 
+**Status:** Complete.
+
 **Goal:** Prepare a reproducible project skeleton and understand the data.
 
 - Create the required package, script, test, data, results, and report directories.
