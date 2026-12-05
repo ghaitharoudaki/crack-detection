@@ -38,6 +38,10 @@ Detailed completion and test results: [docs/phase-2.md](docs/phase-2.md).
 
 ## Phase 3: Frequency domain and connectivity
 
+**Status:** Complete.
+
+Detailed completion and test results: [docs/phase-3.md](docs/phase-3.md).
+
 **Goal:** Complete the remaining classical algorithms.
 
 - Implement a small naive 2D DFT for verification only.

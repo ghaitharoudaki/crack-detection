@@ -20,13 +20,14 @@ def test_negative_and_gamma_transform_match_equations():
 def test_log_transform_matches_equation_and_endpoints():
     image = np.array([[0.0, 255.0]])
 
-    np.testing.assert_allclose(log_transform(image), [[0.0, 255.0]])
+    scale = 255.0 / np.log(256.0)
+    np.testing.assert_allclose(log_transform(image, c=scale), [[0.0, 255.0]])
 
 
 def test_contrast_stretch_maps_endpoints_and_clips_outliers():
     image = np.array([[-1.0, 0.0, 5.0, 10.0, 12.0]])
 
-    result = contrast_stretch(image, input_min=0, input_max=10)
+    result = contrast_stretch(image, low=0, high=10)
 
     np.testing.assert_allclose(result, [[0.0, 0.0, 127.5, 255.0, 255.0]])
 

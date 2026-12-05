@@ -82,7 +82,7 @@ def test_sobel_derivatives_match_opencv_reference():
     rng = np.random.default_rng(22)
     image = rng.normal(size=(15, 17))
 
-    gx, gy = sobel(image)
+    gx, gy, magnitude = sobel(image)
     expected_x = cv2.Sobel(
         image, cv2.CV_64F, 1, 0, ksize=3, borderType=cv2.BORDER_REFLECT_101
     )
@@ -92,6 +92,7 @@ def test_sobel_derivatives_match_opencv_reference():
 
     np.testing.assert_allclose(gx, expected_x, atol=1e-10)
     np.testing.assert_allclose(gy, expected_y, atol=1e-10)
+    np.testing.assert_allclose(magnitude, np.hypot(expected_x, expected_y), atol=1e-10)
 
 
 def test_laplacian_sign_convention_and_opencv_reference():

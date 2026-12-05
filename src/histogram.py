@@ -89,3 +89,6 @@ def otsu_threshold(image: np.ndarray) -> int:
         / (cumulative_weight[valid] * (1.0 - cumulative_weight[valid]))
     )
     return int(np.argmax(between_class_variance))
+
+
+histogram_equalization = equalize_histogram

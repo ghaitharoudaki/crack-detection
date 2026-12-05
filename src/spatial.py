@@ -35,9 +35,41 @@ def pad(image: np.ndarray, pad_width: int, mode: str = "reflect") -> np.ndarray:
         raise ValueError("image must be a non-empty two-dimensional array")
     if not isinstance(pad_width, (int, np.integer)) or pad_width < 0:
         raise ValueError("pad_width must be a non-negative integer")
-    if mode not in {"reflect", "symmetric", "edge", "constant"}:
-        raise ValueError("mode must be reflect, symmetric, edge, or constant")
-    return np.pad(array, ((pad_width, pad_width), (pad_width, pad_width)), mode=mode)
+    if mode not in {"reflect", "symmetric", "edge", "constant", "zeros"}:
+        raise ValueError("unsupported padding mode")
+    numpy_mode = "constant" if mode == "zeros" else mode
+    return np.pad(
+        array,
+        ((pad_width, pad_width), (pad_width, pad_width)),
+        mode=numpy_mode,
+    )
+
+
+def pad_reflect(
+    image: np.ndarray, pad_y: int, pad_x: int | None = None
+) -> np.ndarray:
+    """Pad a grayscale image by independent vertical and horizontal margins.
+
+    Equation: each border is extended by reflection, without repeating the
+    border pixel, by pad_y rows and pad_x columns.
+    Parameters: image is a non-empty 2-D array; pad_y and optional pad_x are
+        non-negative integers; when omitted, pad_x equals pad_y.
+    Returns: the reflected padded image, preserving the input dtype.
+    Assumptions: NumPy's reflect convention is used for both axes.
+    """
+    array = np.asarray(image)
+    if array.ndim != 2 or array.size == 0:
+        raise ValueError("image must be a non-empty two-dimensional array")
+    if pad_x is None:
+        pad_x = pad_y
+    if (
+        not isinstance(pad_y, (int, np.integer))
+        or not isinstance(pad_x, (int, np.integer))
+        or pad_y < 0
+        or pad_x < 0
+    ):
+        raise ValueError("padding widths must be non-negative integers")
+    return np.pad(array, ((pad_y, pad_y), (pad_x, pad_x)), mode="reflect")
 
 
 def correlate2d(
@@ -61,9 +93,12 @@ def correlate2d(
     if not np.all(np.isfinite(weights)):
         raise ValueError("kernel must contain only finite values")
     pad_y, pad_x = weights.shape[0] // 2, weights.shape[1] // 2
-    if padding not in {"reflect", "symmetric", "edge", "constant"}:
+    if padding not in {"reflect", "symmetric", "edge", "constant", "zeros"}:
         raise ValueError("unsupported padding mode")
-    padded = np.pad(source, ((pad_y, pad_y), (pad_x, pad_x)), mode=padding)
+    numpy_padding = "constant" if padding == "zeros" else padding
+    padded = np.pad(
+        source, ((pad_y, pad_y), (pad_x, pad_x)), mode=numpy_padding
+    )
     windows = sliding_window_view(padded, weights.shape)
     return np.einsum("ijxy,xy->ij", windows, weights, optimize=True)
 
@@ -142,10 +177,13 @@ def median_filter(
         raise ValueError("size must be a positive odd integer")
     if not isinstance(chunk_rows, (int, np.integer)) or chunk_rows <= 0:
         raise ValueError("chunk_rows must be a positive integer")
-    if padding not in {"reflect", "symmetric", "edge", "constant"}:
+    if padding not in {"reflect", "symmetric", "edge", "constant", "zeros"}:
         raise ValueError("unsupported padding mode")
     radius = size // 2
-    padded = np.pad(source, ((radius, radius), (radius, radius)), mode=padding)
+    numpy_padding = "constant" if padding == "zeros" else padding
+    padded = np.pad(
+        source, ((radius, radius), (radius, radius)), mode=numpy_padding
+    )
     filtered = np.empty(source.shape, dtype=np.float64)
     for row_start in range(0, source.shape[0], chunk_rows):
         row_stop = min(row_start + chunk_rows, source.shape[0])
@@ -157,24 +195,25 @@ def median_filter(
 
 def sobel(
     image: np.ndarray, padding: str = "reflect"
-) -> tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Compute horizontal and vertical Sobel derivatives.
 
     Equations: Gx = [[-1,0,1],[-2,0,2],[-1,0,1]] correlated with image;
     Gy = Gx transpose correlated with image.
     Parameters: image is a finite grayscale array; padding selects the boundary
         rule.
-    Returns: (gx, gy), two float64 derivative images matching image's shape.
+    Returns: (gx, gy, magnitude), float64 derivative and magnitude images
+        matching image's shape.
     Assumptions: positive gx/gy follow the displayed correlation masks; the
         sign is useful when comparing with image-coordinate derivatives.
     """
     kernel_x = np.array(
         [[-1.0, 0.0, 1.0], [-2.0, 0.0, 2.0], [-1.0, 0.0, 1.0]]
     )
-    return (
-        correlate2d(image, kernel_x, padding=padding),
-        correlate2d(image, kernel_x.T, padding=padding),
-    )
+    gx = correlate2d(image, kernel_x, padding=padding)
+    gy = correlate2d(image, kernel_x.T, padding=padding)
+    magnitude = np.sqrt(gx * gx + gy * gy)
+    return gx, gy, magnitude
 
 
 def laplacian(image: np.ndarray, padding: str = "reflect") -> np.ndarray:

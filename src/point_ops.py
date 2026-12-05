@@ -34,63 +34,72 @@ def negative(image: np.ndarray, max_value: float = 255.0) -> np.ndarray:
     return max_value - array
 
 
-def gamma_transform(image: np.ndarray, gamma: float) -> np.ndarray:
-    """Apply power-law correction, s = 255 * (r / 255) ** gamma.
+def gamma_transform(
+    image: np.ndarray, gamma: float, c: float = 1.0
+) -> np.ndarray:
+    """Apply power-law correction, s = clip(c * 255 * (r / 255) ** gamma).
 
     Parameters: image is a non-empty two-dimensional grayscale image in
-        [0, 255]; gamma is a finite positive exponent.
+        [0, 255]; gamma and c are finite positive scalars.
     Returns: a float64 image in [0, 255].
-    Assumptions: intensities use the project's 8-bit grayscale scale.
+    Assumptions: intensities use the project's 8-bit grayscale scale; output
+        is clipped to [0, 255].
     """
     array = _as_float_image(image)
     if not np.isfinite(gamma) or gamma <= 0:
         raise ValueError("gamma must be a finite positive number")
+    if not np.isfinite(c) or c <= 0:
+        raise ValueError("c must be a finite positive number")
     if np.any(array < 0) or np.any(array > 255):
         raise ValueError("image values must lie in [0, 255]")
-    return 255.0 * np.power(array / 255.0, gamma)
+    transformed = c * 255.0 * np.power(array / 255.0, gamma)
+    return np.clip(transformed, 0.0, 255.0)
 
 
-def log_transform(image: np.ndarray) -> np.ndarray:
-    """Apply a logarithmic transform, s = 255 * log(1 + r) / log(256).
+def log_transform(image: np.ndarray, c: float = 1.0) -> np.ndarray:
+    """Apply a logarithmic transform, s = c * log(1 + r).
 
     Parameters: image is a non-empty two-dimensional grayscale image in
-        [0, 255].
-    Returns: a float64 image in [0, 255].
-    Assumptions: input uses the project's 8-bit grayscale scale.
+        [0, 255]; c is a finite positive scale factor.
+    Returns: a non-negative float64 image.
+    Assumptions: image values are non-negative; choose c = 255 / log(256) to
+        map the full uint8 intensity range to [0, 255].
     """
     array = _as_float_image(image)
-    if np.any(array < 0) or np.any(array > 255):
-        raise ValueError("image values must lie in [0, 255]")
-    return 255.0 * np.log1p(array) / np.log(256.0)
+    if not np.isfinite(c) or c <= 0:
+        raise ValueError("c must be a finite positive number")
+    if np.any(array < 0):
+        raise ValueError("image values must be non-negative")
+    return c * np.log1p(array)
 
 
 def contrast_stretch(
     image: np.ndarray,
-    input_min: float | None = None,
-    input_max: float | None = None,
+    low: float | None = None,
+    high: float | None = None,
     output_min: float = 0.0,
     output_max: float = 255.0,
 ) -> np.ndarray:
     """Linearly stretch an intensity interval to an output interval.
 
-    Equation: s = output_min + (r - input_min) * (output_max - output_min) /
-    (input_max - input_min), clipped to the output interval.
+    Equation: s = output_min + (r - low) * (output_max - output_min) /
+    (high - low), clipped to the output interval.
     Parameters: image is a non-empty two-dimensional numeric image; optional
-        input_min/input_max override its measured extrema; output_min and
+        low/high bounds override its measured extrema; output_min and
         output_max define an increasing finite output interval.
     Returns: a float64 contrast-stretched image. A zero-width input interval
         maps every pixel to output_min.
     Assumptions: the selected input interval is finite and input_max >= input_min.
     """
     array = _as_float_image(image)
-    low = float(np.min(array) if input_min is None else input_min)
-    high = float(np.max(array) if input_max is None else input_max)
+    low = float(np.min(array) if low is None else low)
+    high = float(np.max(array) if high is None else high)
     out_low = float(output_min)
     out_high = float(output_max)
     if not np.all(np.isfinite([low, high, out_low, out_high])):
         raise ValueError("stretch bounds must be finite")
     if high < low:
-        raise ValueError("input_max must be greater than or equal to input_min")
+        raise ValueError("high must be greater than or equal to low")
     if out_high <= out_low:
         raise ValueError("output_max must be greater than output_min")
     if high == low:
@@ -114,3 +123,6 @@ def normalize_to_uint8(image: np.ndarray) -> np.ndarray:
         return np.zeros(array.shape, dtype=np.uint8)
     normalized = np.rint(255.0 * (array - low) / (high - low))
     return np.clip(normalized, 0, 255).astype(np.uint8)
+
+
+image_negative = negative
