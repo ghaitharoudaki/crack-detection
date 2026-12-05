@@ -55,6 +55,10 @@ Detailed completion and test results: [docs/phase-3.md](docs/phase-3.md).
 
 ## Phase 4: Main pipeline and four crack methods
 
+**Status:** Complete.
+
+Detailed completion and test results: [docs/phase-4.md](docs/phase-4.md).
+
 **Goal:** Integrate the algorithms into a reusable detection pipeline.
 
 - Implement `src/methods.py` with:

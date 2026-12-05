@@ -10,6 +10,14 @@ class Config:
     gaussian_size: int = 5
     gaussian_sigma: float = 1.0
     median_size: int = 5
+    denoise_method: str = "median"
+    equalize_before_processing: bool = True
+    threshold_method: str = "otsu"
+    apply_component_filter: bool = True
+    log_kernel_size: int = 7
+    background_size: int = 21
+    butterworth_d0: float = 20.0
+    butterworth_order: int = 2
     log_sigmas: tuple[float, ...] = (1.0, 1.5, 2.0, 3.0)
     median_background_sizes: tuple[int, ...] = (11, 21, 31)
     butterworth_d0_values: tuple[int, ...] = (10, 20, 40, 80)
