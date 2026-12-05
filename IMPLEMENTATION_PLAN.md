@@ -22,6 +22,10 @@ Detailed completion and test results: [docs/phase-1.md](docs/phase-1.md).
 
 ## Phase 2: Core spatial and histogram functions
 
+**Status:** Complete.
+
+Detailed completion and test results: [docs/phase-2.md](docs/phase-2.md).
+
 **Goal:** Build and verify the foundational image-processing modules.
 
 - Implement histograms, normalized histograms, histogram equalization, and from-scratch Otsu thresholding.
