@@ -6,6 +6,8 @@ This project uses classical image processing implemented from NumPy, with no dee
 
 **Status:** Complete.
 
+Detailed completion and test results: [docs/phase-1.md](docs/phase-1.md).
+
 **Goal:** Prepare a reproducible project skeleton and understand the data.
 
 - Create the required package, script, test, data, results, and report directories.
