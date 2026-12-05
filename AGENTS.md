@@ -327,3 +327,11 @@ Split so both people own algorithms they can defend, and both review each other'
 - Before implementing something not described here, propose it briefly and wait for approval.
 - If a design choice affects results (e.g. threshold strategy, sign conventions), explain the choice in a comment and in `report/notes/`.
 - Keep explanations short and in plain language — the team needs to understand and defend the code, not just have it.
+
+## 15. Phase documentation
+
+- After completing each implementation phase, add a Markdown report in `docs/phase-N.md`.
+- The report must describe what was implemented, configuration or design decisions, commands run, real dataset or experiment results, and test results if tests exist.
+- Never invent test or experiment results. Use `TODO: run ...` for anything that has not been executed.
+- Update `IMPLEMENTATION_PLAN.md` to mark the phase complete and link to its documentation report.
+- Commit and push the phase documentation after the implementation.
