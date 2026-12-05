@@ -75,6 +75,10 @@ Detailed completion and test results: [docs/phase-4.md](docs/phase-4.md).
 
 ## Phase 5: Evaluation and metrics
 
+**Status:** Implementation complete; CFD evaluation pending dataset files.
+
+Detailed implementation and blocker: [docs/phase-5.md](docs/phase-5.md).
+
 **Goal:** Measure strict and tolerant pixel-level performance.
 
 - Implement TP, FP, FN, TN and precision, recall, F1, IoU, and accuracy.
