@@ -15,9 +15,11 @@ class Config:
     threshold_method: str = "otsu"
     apply_component_filter: bool = True
     log_kernel_size: int = 7
+    selected_log_sigma: float = 1.0
     background_size: int = 21
     butterworth_d0: float = 20.0
     butterworth_order: int = 2
+    frequency_filter_type: str = "butterworth"
     log_sigmas: tuple[float, ...] = (1.0, 1.5, 2.0, 3.0)
     median_background_sizes: tuple[int, ...] = (11, 21, 31)
     butterworth_d0_values: tuple[int, ...] = (10, 20, 40, 80)
@@ -36,3 +38,4 @@ class Config:
     own_photos: Path = project_root / "data" / "own"
     results_tables: Path = project_root / "results" / "tables"
     results_figures: Path = project_root / "results" / "figures"
+    results_own_photos: Path = project_root / "results" / "own_photos"

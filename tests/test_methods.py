@@ -57,6 +57,22 @@ def test_detect_cracks_supports_percentile_and_component_filtering():
     assert result["mask"].dtype == np.bool_
 
 
+@pytest.mark.parametrize("filter_type", ["ideal", "butterworth", "gaussian"])
+def test_frequency_method_supports_experiment_filter_variants(filter_type):
+    cfg = Config(
+        frequency_filter_type=filter_type,
+        denoise_method="none",
+        equalize_before_processing=False,
+        apply_component_filter=False,
+        max_own_photo_side=64,
+    )
+
+    result = detect_cracks(sample_cracked_rgb(), method="m4", cfg=cfg)
+
+    assert result["response"].shape == (48, 64)
+    assert np.isfinite(result["response"]).all()
+
+
 def test_detect_cracks_resizes_long_images_to_configured_side():
     cfg = Config(max_own_photo_side=32, denoise_method="none")
     rgb = np.zeros((48, 64, 3), dtype=np.uint8)

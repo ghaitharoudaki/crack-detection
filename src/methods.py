@@ -7,7 +7,12 @@ import numpy as np
 from config import Config
 from src.color import overlay_mask, rgb_to_gray
 from src.connectivity import filter_components
-from src.frequency import apply_frequency_filter, butterworth_hp
+from src.frequency import (
+    apply_frequency_filter,
+    butterworth_hp,
+    gaussian_hp,
+    ideal_hp,
+)
 from src.histogram import equalize_histogram, otsu_threshold
 from src.io_utils import resize_long_side
 from src.point_ops import normalize_to_uint8
@@ -58,7 +63,7 @@ def _enhance_cracks(image: np.ndarray, method: str, cfg: Config) -> np.ndarray:
     if method == "m2":
         return np.maximum(
             laplacian_of_gaussian(
-                image, size=cfg.log_kernel_size, sigma=cfg.log_sigmas[0]
+                image, size=cfg.log_kernel_size, sigma=cfg.selected_log_sigma
             ),
             0.0,
         )
@@ -67,12 +72,25 @@ def _enhance_cracks(image: np.ndarray, method: str, cfg: Config) -> np.ndarray:
         return np.maximum(background - image, 0.0)
     if method == "m4":
         height, width = image.shape
-        padded_filter = butterworth_hp(
-            2 * height,
-            2 * width,
-            d0=cfg.butterworth_d0,
-            order=cfg.butterworth_order,
-        )
+        if cfg.frequency_filter_type == "butterworth":
+            padded_filter = butterworth_hp(
+                2 * height,
+                2 * width,
+                d0=cfg.butterworth_d0,
+                order=cfg.butterworth_order,
+            )
+        elif cfg.frequency_filter_type == "gaussian":
+            padded_filter = gaussian_hp(
+                2 * height, 2 * width, d0=cfg.butterworth_d0
+            )
+        elif cfg.frequency_filter_type == "ideal":
+            padded_filter = ideal_hp(
+                2 * height, 2 * width, d0=cfg.butterworth_d0
+            )
+        else:
+            raise ValueError(
+                "frequency_filter_type must be butterworth, gaussian, or ideal"
+            )
         high_pass = apply_frequency_filter(image, padded_filter)
         return np.maximum(-high_pass, 0.0)
     raise ValueError("method must be one of: m1, m2, m3, m4")
