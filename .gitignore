@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+data/raw/
+data/own/*
+!data/own/README.md
+
+results/tables/*.csv
+results/figures/*.png
+results/failure_cases/*
+*** End Patch
