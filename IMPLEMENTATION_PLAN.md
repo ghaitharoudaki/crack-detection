@@ -22,6 +22,10 @@ Detailed completion and test results: [docs/phase-1.md](docs/phase-1.md).
 
 ## Phase 2: Core spatial and histogram functions
 
+**Status:** Complete.
+
+Detailed completion and test results: [docs/phase-2.md](docs/phase-2.md).
+
 **Goal:** Build and verify the foundational image-processing modules.
 
 - Implement histograms, normalized histograms, histogram equalization, and from-scratch Otsu thresholding.
@@ -33,6 +37,10 @@ Detailed completion and test results: [docs/phase-1.md](docs/phase-1.md).
 **Exit criteria:** `pytest -q` passes for histogram, point-operation, and spatial modules.
 
 ## Phase 3: Frequency domain and connectivity
+
+**Status:** Complete.
+
+Detailed completion and test results: [docs/phase-3.md](docs/phase-3.md).
 
 **Goal:** Complete the remaining classical algorithms.
 
