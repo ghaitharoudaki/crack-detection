@@ -91,6 +91,10 @@ Detailed implementation and blocker: [docs/phase-5.md](docs/phase-5.md).
 
 ## Phase 6: Parameter and algorithm experiments
 
+**Status:** Experiment runner implemented; real runs pending CFD and own-photo data.
+
+Detailed implementation and blocker: [docs/phase-6.md](docs/phase-6.md).
+
 **Goal:** Run the required comparisons and collect real evidence.
 
 - Experiment A: M1 versus M2 versus M3 versus M4.
@@ -104,6 +108,10 @@ Detailed implementation and blocker: [docs/phase-5.md](docs/phase-5.md).
 **Exit criteria:** All experiment CSV and figure outputs come from executed code; no invented placeholders remain in results.
 
 ## Phase 7: Own photos and generalization
+
+**Status:** Runner implemented; qualitative run pending own photos.
+
+Detailed implementation and blocker: [docs/phase-7.md](docs/phase-7.md).
 
 **Goal:** Demonstrate the pipeline on new, unlabeled images.
 
